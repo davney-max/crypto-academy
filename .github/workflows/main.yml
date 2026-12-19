@@ -1,0 +1,39 @@
+
+name: Extract Crypto Academy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get repository files
+        uses: actions/checkout@v4
+
+      - name: Extract project archive
+        run: |
+          mkdir -p _unpacked
+          unzip -q crypto-academy-starter.zip -d _unpacked
+
+          shopt -s dotglob
+          entries=(_unpacked/*)
+
+          if [ "${#entries[@]}" -eq 1 ] && [ -d "${entries[0]}" ]; then
+            cp -R "${entries[0]}"/. .
+          else
+            cp -R _unpacked/. .
+          fi
+
+          rm -rf _unpacked crypto-academy-starter.zip
+
+      - name: Save extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract Crypto Academy project" || echo "Nothing to commit"
+          git push
